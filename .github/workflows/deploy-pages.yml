@@ -1,10 +1,11 @@
-name: Deploy rubik-trainer to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
     branches:
       - main
       - claude/exciting-lamport-awfert
+      - claude/parenting-knowledge-system-kja640
   workflow_dispatch:
 
 permissions:
@@ -27,13 +28,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Assemble Pages site (rubik-trainer + parenting)
+        run: |
+          rm -rf _site
+          mkdir -p _site/parenting
+          if [ -d rubik-trainer ]; then
+            cp -R rubik-trainer/. _site/
+          fi
+          if [ -f parenting/app.html ]; then
+            cp parenting/app.html _site/parenting/index.html
+            cp parenting/app.html _site/parenting/app.html
+          fi
+          if [ -f parenting/feeding-week.html ]; then
+            cp parenting/feeding-week.html _site/parenting/feeding-week.html
+          fi
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload rubik-trainer as site root
+      - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: rubik-trainer
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment
